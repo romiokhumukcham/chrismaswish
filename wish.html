@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Christmas Wish</title>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+	overflow: auto;
+    
+    background: linear-gradient(to top, #0a0a0a 0%, #050505 100%);
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    text-align: center;
+    color: white;
+}
+
+/* Wish container */
+#wishContainer {
+    position: relative;
+    z-index: 2;
+    margin-top: 50px;
+}
+
+#wishTextContainer {
+    margin: 50px auto;
+    padding: 30px;
+    max-width: 600px;
+    background: radial-gradient(circle, #ffefd5, #ffcccc);
+    border: 5px dashed #ff0000;
+    border-radius: 25px;
+    box-shadow: 0 0 30px rgba(255,0,0,0.5), 0 0 60px rgba(0,255,0,0.3);
+    text-align: center;
+    animation: glow 2s infinite alternate;
+}
+
+#wishText b {
+    color: #d00000;
+    font-size: 1.2em;
+}
+
+#wishText span {
+    display: block;
+    margin-bottom: 10px;
+}
+
+@keyframes glow {
+    0% { box-shadow: 0 0 20px #ff0000, 0 0 40px #00ff00; }
+    100% { box-shadow: 0 0 40px #ff0000, 0 0 80px #00ff00; }
+}
+
+/* Santa animation */
+#santa {
+    position: absolute;
+    bottom: 50px;
+    left: -150px;
+    width: 150px;
+    animation: santaWalk 10s linear infinite;
+}
+
+@keyframes santaWalk {
+    0% { left: -150px; }
+    50% { left: calc(100% - 150px); }
+    100% { left: -150px; }
+}
+
+/* Snow */
+#snow {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.snowflake {
+    position: absolute;
+    color: #fff;
+    font-size: 1em;
+    user-select: none;
+    pointer-events: none;
+}
+
+/* WhatsApp share button */
+#shareBtn {
+    margin-top: 20px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 20px;
+    background: #25D366;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+    border-radius: 10px;
+    text-decoration: none;
+}
+
+#shareBtn img {
+    margin-right: 10px;
+}
+#backBtn {
+    background: #FF4500;
+    margin-left: 10px;
+}
+/* Fireworks canvas */
+canvas {
+    position: fixed;
+    top:0;
+    left:0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index:3;
+}
+</style>
+</head>
+<body>
+
+<div id="wishContainer">
+    <div id="wishTextContainer">
+        <div id="wishText"></div>
+    </div>
+    <a id="shareBtn" href="#" target="_blank">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" width="40" alt="WhatsApp">
+        Share this Wish
+    </a>
+    <a id="backBtn" href="index.html">🎁 Another wish</a>
+</div>
+
+<img id="santa" src="santa.png" alt="Santa">
+
+<div id="snow"></div>
+<audio id="music" loop>
+  <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="fireworks"></canvas>
+
+<script>
+// Get friend and sender names from localStorage
+const friend = localStorage.getItem('friend') || 'Friend';
+const sender = localStorage.getItem('sender') || 'Your Name';
+
+// Display fancy wish
+document.getElementById("wishText").innerHTML =
+    `Dear <b>${friend}</b>,<br><br>
+     🎅 <span style="color:#ff4500;">Handk Chahi 2025 ki Chrismass asina nanggi punshida Nungaiba, Haraoba, Chaokhtpa amadi santi purkpa oirasau!</span>
+     <span style="color:#228b22;">Santa na nanggi lakkdouriba Numitsingda haraoba, momon noktuna nungaina lenba pinbiba oirasanu.</span>
+     🎄 <span style="color:#ff69b4;">Merry Christmas and Happy New Year!</span> 🎁✨<br><br>
+     With love,<br>
+	<span style="color: green;"> Yoo (alcohol) di yamna thknadaba!</span><b>${sender}</b>`;
+
+// WhatsApp share link with page URL
+const wishPageURL = window.location.href;
+const message = `🎄 Merry Christmas, ${friend}! From: ${sender}\nCheck your special wish here: ${wishPageURL}`;
+const encodedMessage = encodeURIComponent(message);
+document.getElementById('shareBtn').href = `https://wa.me/?text=${encodedMessage}`;
+
+// Play music after first click
+let musicPlayed = false;
+document.body.addEventListener('click', () => {
+    if(!musicPlayed){
+        document.getElementById('music').play();
+        musicPlayed = true;
+    }
+}, { once: true });
+
+// Snow animation
+const snowContainer = document.getElementById('snow');
+function createSnowflake() {
+    const countPerBatch = 5;
+    for(let j=0;j<countPerBatch;j++){
+        const snowflake = document.createElement('div');
+        snowflake.classList.add('snowflake');
+        snowflake.style.left = Math.random() * window.innerWidth + 'px';
+        snowflake.style.opacity = Math.random();
+        snowflake.style.fontSize = Math.random() * 20 + 10 + 'px';
+        snowflake.innerHTML = '❄️';
+        snowContainer.appendChild(snowflake);
+
+        let y = 0;
+        const speed = Math.random() * 1 + 0.5;
+        const interval = setInterval(() => {
+            y += speed;
+            snowflake.style.top = y + 'px';
+            if(y > window.innerHeight - 30){
+                clearInterval(interval);
+                snowflake.remove();
+            }
+        }, 20);
+    }
+}
+setInterval(createSnowflake, 100);
+
+// Fireworks
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+class Firework {
+    constructor(x, y){
+        this.x = x;
+        this.y = y;
+        this.particles = [];
+        for(let i=0; i<50; i++){
+            this.particles.push({
+                x: this.x,
+                y: this.y,
+                vx: (Math.random()-0.5)*4,
+                vy: (Math.random()-0.5)*4,
+                alpha:1
+            });
+        }
+    }
+    draw(){
+        this.particles.forEach(p=>{
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = 'hsl(' + Math.random()*360 + ',100%,50%)';
+            ctx.fillRect(p.x,p.y,2,2);
+            p.x += p.vx;
+            p.y += p.vy;
+            p.alpha -= 0.02;
+        });
+    }
+}
+let fireworks = [];
+function animateFireworks(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    fireworks.forEach((f,i)=>{
+        f.draw();
+        if(f.particles.every(p=>p.alpha<=0)) fireworks.splice(i,1);
+    });
+    requestAnimationFrame(animateFireworks);
+}
+animateFireworks();
+setInterval(()=> {
+    fireworks.push(new Firework(Math.random()*canvas.width, Math.random()*canvas.height/2));
+}, 1000);
+
+window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+});
+</script>
+
+<footer style="color:#085B68">Created by: Romio Khumukcham</footer>
+</body>
+</html>
